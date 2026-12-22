@@ -1,6 +1,6 @@
 name: low-ram-browser
 base: core24
-version: '0.1.0-alpha.9'
+version: '0.1.0-alpha.10'
 title: Low RAM Browser
 icon: build/release/low-ram-browser.svg
 summary: Chromium-based browser with the smallest memory footprint
@@ -133,10 +133,10 @@ parts:
         - libsecret-1-0
     override-build: |
       set -eu
-      version="0.1.0-alpha.9"
+      version="0.1.0-alpha.10"
       case "$CRAFT_ARCH_BUILD_FOR" in
-        amd64) cpu=x64;   sha=4d3cf7b1be7438478330f9161c42621724bcb79608e06b204556876ea5d40b9d ;;
-        arm64) cpu=arm64; sha=f8b3e8ba8cec17ac075f5c05409e1fc223daab6e6346864a2df5faea9e711317 ;;
+        amd64) cpu=x64;   sha=910eb60ad10f594d03fee0d04b6d809a695fc6cc9853766a920a5fe1dd27e548 ;;
+        arm64) cpu=arm64; sha=e0f14b4ae8dfe2e1482dc0489ff9da103a4724ea86c9c741cea76533c483c888 ;;
         *) echo "no lrb build for $CRAFT_ARCH_BUILD_FOR" >&2; exit 1 ;;
       esac
       tarball="low-ram-browser-$version-linux-$cpu.tar.zst"
