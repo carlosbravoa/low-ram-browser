@@ -587,7 +587,7 @@ bool LrbContentBrowserClient::CanCreateWindow(
     VLOG(1) << "lrb: blocked a window nobody asked for: " << target_url;
     return false;
   }
-  if (disposition != WindowOpenDisposition::NEW_BACKGROUND_TAB ||
+  if (disposition != WindowOpenDisposition::kNewBackgroundTab ||
       !target_url.SchemeIsHTTPOrHTTPS() || !opener) {
     return true;
   }
@@ -729,7 +729,7 @@ LrbContentBrowserClient::GetGeneratedCodeCacheSettings(
 
 base::OnceClosure LrbContentBrowserClient::SelectClientCertificate(
     content::BrowserContext* browser_context,
-    int process_id,
+    content::ChildProcessId process_id,
     content::WebContents* web_contents,
     net::SSLCertRequestInfo* cert_request_info,
     net::ClientCertIdentityList client_certs,

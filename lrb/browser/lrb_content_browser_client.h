@@ -21,6 +21,7 @@
 #include "base/thread_annotations.h"
 #include "base/time/time.h"
 #include "content/public/browser/content_browser_client.h"
+#include "content/public/common/child_process_id.h"
 #include "third_party/blink/public/common/user_agent/user_agent_metadata.h"
 #include "ui/gfx/geometry/rect.h"
 
@@ -148,7 +149,7 @@ class LrbContentBrowserClient : public content::ContentBrowserClient {
       content::BrowserContext* context) override;
   base::OnceClosure SelectClientCertificate(
       content::BrowserContext* browser_context,
-      int process_id,
+      content::ChildProcessId process_id,
       content::WebContents* web_contents,
       net::SSLCertRequestInfo* cert_request_info,
       net::ClientCertIdentityList client_certs,

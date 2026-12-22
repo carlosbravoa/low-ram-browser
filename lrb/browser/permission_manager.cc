@@ -180,14 +180,6 @@ content::PermissionResult LrbPermissionManager::GetPermissionResultForWorker(
                                        : PermissionStatus::DENIED);
 }
 
-content::PermissionResult
-LrbPermissionManager::GetPermissionResultForEmbeddedRequester(
-    const blink::mojom::PermissionDescriptorPtr& permission,
-    content::RenderFrameHost* render_frame_host,
-    const url::Origin& requesting_origin) {
-  return content::PermissionResult(PermissionStatus::DENIED);
-}
-
 void LrbPermissionManager::ResetPermission(blink::PermissionType permission,
                                            const GURL& requesting_origin,
                                            const GURL& embedding_origin) {

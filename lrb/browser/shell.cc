@@ -196,7 +196,7 @@ content::WebContents* Shell::AddNewContents(
     bool user_gesture,
     bool* was_blocked) {
   // A document picture-in-picture window tells its controller.
-  if (disposition == WindowOpenDisposition::NEW_PICTURE_IN_PICTURE) {
+  if (disposition == WindowOpenDisposition::kNewPictureInPicture) {
     content::DocumentPictureInPictureWindowController* controller =
         content::PictureInPictureWindowController::
             GetOrCreateDocumentPictureInPictureController(source);
@@ -255,13 +255,13 @@ content::WebContents* Shell::OpenURLFromTab(
   }
   content::WebContents* target = nullptr;
   switch (params.disposition) {
-    case WindowOpenDisposition::CURRENT_TAB:
+    case WindowOpenDisposition::kCurrentTab:
       target = source;
       break;
-    case WindowOpenDisposition::NEW_POPUP:
-    case WindowOpenDisposition::NEW_WINDOW:
-    case WindowOpenDisposition::NEW_BACKGROUND_TAB:
-    case WindowOpenDisposition::NEW_FOREGROUND_TAB: {
+    case WindowOpenDisposition::kNewPopup:
+    case WindowOpenDisposition::kNewWindow:
+    case WindowOpenDisposition::kNewBackgroundTab:
+    case WindowOpenDisposition::kNewForegroundTab: {
       // A new page (the platform delegate decides: a tab or a window).
       Shell* new_window = CreateNewWindow(source->GetBrowserContext(),
                                           GURL(), params.source_site_instance,

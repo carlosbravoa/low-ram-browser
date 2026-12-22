@@ -64,7 +64,7 @@ cargo_crate("lib") {
   ]
   deps = [
     "//third_party/rust/lrb/arrayvec:lib",
-    "//third_party/rust/base64/v0_22:lib",
+    "//third_party/rust/base64/v0_23:lib",
     "//third_party/rust/lrb/bitflags:lib",
     "//third_party/rust/lrb/flatbuffers:lib",
     "//third_party/rust/lrb/idna:lib",

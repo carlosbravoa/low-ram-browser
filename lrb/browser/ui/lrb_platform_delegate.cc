@@ -1606,7 +1606,7 @@ void LrbPlatformDelegate::RunFileChooser(
 bool LrbPlatformDelegate::OpenURLFromTab(Shell* shell,
                                          content::WebContents* source,
                                          const content::OpenURLParams& params) {
-  if (params.disposition != WindowOpenDisposition::NEW_BACKGROUND_TAB ||
+  if (params.disposition != WindowOpenDisposition::kNewBackgroundTab ||
       !params.url.SchemeIsHTTPOrHTTPS() || params.post_data) {
     return false;  // a form's POST can't wait in a tab not loaded
   }

@@ -1,4 +1,4 @@
-From f96b007c3303c337fd027a6ef70b50cbcfe5f0c1 Mon Sep 17 00:00:00 2001
+From 653a5d864eb5649dd0bf488b022592737be67b36 Mon Sep 17 00:00:00 2001
 From: Carlos Bravo <cbravoa@gmail.com>
 Date: Sat, 3 Oct 2026 21:27:15 -0300
 Subject: [PATCH] memory_pressure: add a Linux system memory pressure evaluator
@@ -30,12 +30,12 @@ it; under 192 MB, 5 against 3. Page load times were unchanged.
  create mode 100644 components/memory_pressure/system_memory_pressure_evaluator_linux.h
 
 diff --git a/components/memory_pressure/BUILD.gn b/components/memory_pressure/BUILD.gn
-index 0764777b5e..a93af7f308 100644
+index b57337d7ed27b..1383802035ad6 100644
 --- a/components/memory_pressure/BUILD.gn
 +++ b/components/memory_pressure/BUILD.gn
-@@ -26,6 +26,13 @@ source_set("memory_pressure") {
-     ]
-   }
+@@ -23,6 +23,13 @@ source_set("memory_pressure") {
+ 
+   deps = [ "//base" ]
  
 +  if (is_linux) {
 +    sources += [
@@ -46,28 +46,28 @@ index 0764777b5e..a93af7f308 100644
 +
    if (is_apple) {
      sources += [
-       "system_memory_pressure_evaluator_mac.cc",
+       "disk_space_memory_pressure_evaluator_mac.cc",
 diff --git a/components/memory_pressure/system_memory_pressure_evaluator.cc b/components/memory_pressure/system_memory_pressure_evaluator.cc
-index f6f5a15639..3bd1d8c7b1 100644
+index d65031d80b40e..d8defeccbb6f5 100644
 --- a/components/memory_pressure/system_memory_pressure_evaluator.cc
 +++ b/components/memory_pressure/system_memory_pressure_evaluator.cc
-@@ -16,6 +16,8 @@
+@@ -15,6 +15,8 @@
+ #elif BUILDFLAG(IS_APPLE)
+ #include "components/memory_pressure/disk_space_memory_pressure_evaluator_mac.h"
  #include "components/memory_pressure/system_memory_pressure_evaluator_mac.h"
- #elif BUILDFLAG(IS_WIN)
- #include "components/memory_pressure/system_memory_pressure_evaluator_win.h"
 +#elif BUILDFLAG(IS_LINUX)
 +#include "components/memory_pressure/system_memory_pressure_evaluator_linux.h"
  #endif
  
- namespace memory_pressure {
-@@ -39,6 +41,12 @@ SystemMemoryPressureEvaluator::CreateDefaultSystemEvaluator(
-       std::make_unique<memory_pressure::win::SystemMemoryPressureEvaluator>(
-           monitor->CreateVoter());
-   return evaluator;
+ #if BUILDFLAG(IS_MAC)
+@@ -56,6 +58,12 @@ SystemMemoryPressureEvaluator::CreateDefaultSystemEvaluator(
+ #elif BUILDFLAG(IS_WIN)
+   return ThresholdMemoryPressureEvaluator::CreateWithWinDefaults(
+       monitor->CreateVoter(MemoryPressureVoterType::kAvailableMemory));
 +#elif BUILDFLAG(IS_LINUX)
 +  if (base::FeatureList::IsEnabled(os_linux::kLinuxMemoryPressureEvaluator)) {
 +    return std::make_unique<os_linux::SystemMemoryPressureEvaluator>(
-+        monitor->CreateVoter());
++        monitor->CreateVoter(MemoryPressureVoterType::kAvailableMemory));
 +  }
 +  return nullptr;
  #else
@@ -75,7 +75,7 @@ index f6f5a15639..3bd1d8c7b1 100644
    return nullptr;
 diff --git a/components/memory_pressure/system_memory_pressure_evaluator_linux.cc b/components/memory_pressure/system_memory_pressure_evaluator_linux.cc
 new file mode 100644
-index 0000000000..020b6e12e3
+index 0000000000000..4e306d3fbf335
 --- /dev/null
 +++ b/components/memory_pressure/system_memory_pressure_evaluator_linux.cc
 @@ -0,0 +1,295 @@
@@ -140,7 +140,7 @@ index 0000000000..020b6e12e3
 +// on every poll: each notification makes them purge caches and collect
 +// garbage, which costs CPU.
 +constexpr base::TimeDelta kModerateRenotifyPeriod = base::Seconds(10);
-+// Same as SystemMemoryPressureEvaluator::kRenotifyVotePeriod (not constexpr).
++// Same as MemoryPressureVoteAggregator::kCriticalPressureCooldown.
 +constexpr base::TimeDelta kCriticalRenotifyPeriod = base::Seconds(5);
 +
 +std::optional<std::string> ReadKernelFile(const base::FilePath& path) {
@@ -376,7 +376,7 @@ index 0000000000..020b6e12e3
 +}  // namespace memory_pressure::os_linux
 diff --git a/components/memory_pressure/system_memory_pressure_evaluator_linux.h b/components/memory_pressure/system_memory_pressure_evaluator_linux.h
 new file mode 100644
-index 0000000000..c83fa6e09f
+index 0000000000000..c83fa6e09fe58
 --- /dev/null
 +++ b/components/memory_pressure/system_memory_pressure_evaluator_linux.h
 @@ -0,0 +1,92 @@

@@ -42,7 +42,7 @@ CHROMIUM = {
     "serde": "//third_party/rust/serde/v1:lib",
     "serde_json": "//third_party/rust/serde_json/v1:lib",
     "memchr": "//third_party/rust/memchr/v2:lib",
-    "base64": "//third_party/rust/base64/v0_22:lib",
+    "base64": "//third_party/rust/base64/v0_23:lib",
     "thiserror": "//third_party/rust/thiserror/v2:lib",
 }
 

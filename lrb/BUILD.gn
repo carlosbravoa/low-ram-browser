@@ -350,7 +350,7 @@ executable("lrb_keyring") {
     "//build/config/linux:glib",
     "//build/linux:gio_config",
   ]
-  deps = [ "//third_party/libsecret" ]
+  deps = [ "//lrb/third_party/libsecret" ]
   libs = [ "dl" ]
 }
 

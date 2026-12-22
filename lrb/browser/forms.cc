@@ -14,6 +14,7 @@
 #include "base/containers/flat_map.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
+#include "base/memory/self_deleting.h"
 #include "base/memory/weak_ptr.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
@@ -87,11 +88,11 @@ std::u16string Describe(const std::vector<std::string>& tokens) {
 class FormsHost : public content::DocumentService<mojom::Forms> {
  public:
   FormsHost(content::RenderFrameHost& frame,
-            mojo::PendingReceiver<mojom::Forms> receiver)
-      : DocumentService(frame, std::move(receiver)) {}
+            mojo::PendingReceiver<mojom::Forms> receiver,
+            base::SelfDeletingPassKey key)
+      : DocumentService(frame, std::move(receiver), key) {}
   FormsHost(const FormsHost&) = delete;
   FormsHost& operator=(const FormsHost&) = delete;
-  ~FormsHost() override = default;
 
   // mojom::Forms:
   void PasswordSubmitted(const std::u16string& username,
@@ -147,6 +148,8 @@ class FormsHost : public content::DocumentService<mojom::Forms> {
   }
 
  private:
+  ~FormsHost() override = default;
+
   // "https://host[:port]" of the page; empty if it isn't an http(s) one.
   std::string Origin() const {
     const url::Origin& page = origin();
@@ -351,7 +354,8 @@ void BindForms(content::RenderFrameHost* frame,
   if (!frame || frame->GetParent() || !frame->IsInPrimaryMainFrame()) {
     return;
   }
-  new FormsHost(*frame, std::move(receiver));  // deleted with the document
+  // Deleted with the document.
+  base::MakeSelfDeleting<FormsHost>(*frame, std::move(receiver));
 }
 
 }  // namespace lrb

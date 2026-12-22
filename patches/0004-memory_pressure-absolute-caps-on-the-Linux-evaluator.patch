@@ -1,4 +1,4 @@
-From 2087890b91c24eadcd424047609b74c44b5f2940 Mon Sep 17 00:00:00 2001
+From 6d6454103658039ffc1ed4da2c6f1db7f0128507 Mon Sep 17 00:00:00 2001
 From: Carlos Bravo <cbravoa@gmail.com>
 Date: Mon, 2 Nov 2026 20:10:01 -0300
 Subject: [PATCH] memory_pressure: absolute caps on the Linux evaluator's
@@ -24,7 +24,7 @@ Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
  2 files changed, 47 insertions(+), 9 deletions(-)
 
 diff --git a/components/memory_pressure/system_memory_pressure_evaluator_linux.cc b/components/memory_pressure/system_memory_pressure_evaluator_linux.cc
-index b4e5cae9f3780..e87f16c9e1358 100644
+index 4e306d3fbf335..f1f86d37e6f03 100644
 --- a/components/memory_pressure/system_memory_pressure_evaluator_linux.cc
 +++ b/components/memory_pressure/system_memory_pressure_evaluator_linux.cc
 @@ -40,6 +40,20 @@ BASE_FEATURE_PARAM(int,
