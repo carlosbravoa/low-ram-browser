@@ -165,7 +165,9 @@ and without the GPU.
   with Back and Continue anyway. The lists are checked on your machine, so
   no address you visit is sent anywhere, and refreshed each time lrb starts
   (if over an hour old), never while it runs. They catch less than Google
-  Safe Browsing, which lrb doesn't use. About 0.85 MB per site window.
+  Safe Browsing, which lrb doesn't use. A list over 5 MB is left out:
+  currently (December 2026) URLhaus's, so few malware downloads are caught.
+  About 0.85 MB per site window.
 - Downloads always ask where to save.
 - No remote-debugging server unless explicitly asked for.
 - Origin trials use Chromium's production key.

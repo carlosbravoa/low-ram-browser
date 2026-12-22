@@ -17,7 +17,9 @@
 #include "mojo/public/cpp/bindings/receiver_set.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "mojo/public/cpp/system/data_pipe.h"
+#include "net/base/net_errors.h"
 #include "net/http/http_response_headers.h"
+#include "net/http/http_status_code.h"
 #include "net/http/http_util.h"
 #include "services/network/public/cpp/data_element.h"
 #include "services/network/public/cpp/resource_request_body.h"
@@ -62,11 +64,17 @@ constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
         setting: "Content blocking is off without the engine file."
       })");
 
-// Compiles and writes the engine file (thread pool: CPU and disk).
+// Compiles and writes the engine file (thread pool: CPU and disk). With
+// `keep_existing`, only if there is none yet.
 bool CompileAndWrite(std::vector<std::string> lists,
                      std::vector<std::string> urls,
                      ListUpdater::Lists kind,
-                     base::FilePath out) {
+                     base::FilePath out,
+                     bool keep_existing) {
+  if (keep_existing && base::PathExists(out)) {
+    LOG(ERROR) << "lrb: lists missing; keeping the current engine file";
+    return true;
+  }
   rust::Vec<rust::String> rust_lists;
   for (const std::string& list : lists) {
     rust_lists.push_back(rust::String(list));
@@ -342,22 +350,43 @@ void ListUpdater::Download(
 }
 
 void ListUpdater::OnFetched(size_t index, std::optional<std::string> body) {
-  if (!body || body->empty()) {
+  if (body && !body->empty()) {
+    lists_.push_back(std::move(*body));
+    fetched_urls_.push_back(urls_[index]);
+  } else if (kind_ != Lists::kSafety) {
     LOG(ERROR) << "lrb: couldn't fetch " << urls_[index]
                << "; keeping the current engine file";
     std::move(done_).Run();
     return;
+  } else {
+    // Trying again won't help with a list over the size limit or gone from
+    // its address; it may with anything else (no network, a busy server).
+    const network::mojom::URLResponseHead* head = loader_->ResponseInfo();
+    const int status =
+        head && head->headers ? head->headers->response_code() : 0;
+    const bool unusable =
+        loader_->NetError() == net::ERR_INSUFFICIENT_RESOURCES ||
+        status == net::HTTP_NOT_FOUND || status == net::HTTP_GONE;
+    may_succeed_later_ |= !unusable;
+    LOG(ERROR) << "lrb: safety list missing: " << urls_[index] << " ("
+               << net::ErrorToShortString(loader_->NetError()) << ", HTTP "
+               << status << ")";
   }
-  lists_.push_back(std::move(*body));
   if (index + 1 < urls_.size()) {
     Fetch(index + 1);
     return;
   }
   loader_.reset();
+  if (lists_.empty()) {
+    LOG(ERROR) << "lrb: no list fetched; keeping the current engine file";
+    std::move(done_).Run();
+    return;
+  }
   base::ThreadPool::PostTaskAndReplyWithResult(
       FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
-      base::BindOnce(&CompileAndWrite, std::move(lists_), urls_, kind_,
-                     engine_file_),
+      base::BindOnce(&CompileAndWrite, std::move(lists_),
+                     std::move(fetched_urls_), kind_, engine_file_,
+                     /*keep_existing=*/may_succeed_later_),
       base::BindOnce(&ListUpdater::OnWritten, weak_factory_.GetWeakPtr()));
 }
 

@@ -43,7 +43,10 @@ namespace lrb {
 // rules) for the full setting. Lists and resources are fetched at run
 // time and never shipped with lrb (several are GPLv3).
 //
-// If any download fails, the existing files are kept.
+// If any download fails, the existing files are kept. Except for the safety
+// lists, where some warnings are better than none: a list over the download
+// limit (5 MiB) or gone from its address is left out, and with no file yet
+// the lists that did arrive make one.
 class ListUpdater {
  public:
   enum class Lists { kFull, kLean, kSafety };
@@ -93,6 +96,8 @@ class ListUpdater {
   base::OnceClosure done_;
   const std::vector<std::string> urls_;
   std::vector<std::string> lists_;
+  std::vector<std::string> fetched_urls_;  // where each of lists_ came from
+  bool may_succeed_later_ = false;  // a missing safety list is worth a retry
   std::string resource_map_;
   std::vector<std::string> resource_names_;
   std::vector<std::string> resources_;
